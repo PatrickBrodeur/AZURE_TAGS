@@ -1,0 +1,3 @@
+ResourceGroupName,CentreDeCout,FournisseurApp,FournisseurAppEmail,FournisseurInfra,FournisseurInfraEmail,ResponsableJRV,ResponsableJRVEmail,CreePar,CreeLe,Criticite,Environnement,Commentaire
+JRV_BoomiAtom_PROD,AZR_BOOMI,Gurus Solutions,mathieu.krog@gurussolutions.com,Solulan,support@solulan.com,Mathieu Masson,Mmasson@jrv.com,Sam Couchesne - Patrick Brodeur,2024-01-26,Haute,Prod,
+jrv_boomiatom_test,AZR_BOOMI,Gurus Solutions,mathieu.krog@gurussolutions.com,Solulan,support@solulan.com,Mathieu Masson,Mmasson@jrv.com,Sam Couchesne - Patrick Brodeur,2024-01-26,Basse,Dev,
