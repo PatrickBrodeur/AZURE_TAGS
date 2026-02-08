@@ -65,9 +65,9 @@ function Set-TagsToResourcesOfResourceGroup {
     param (
         [Parameter(Mandatory = $true, HelpMessage = "Name of the Resource Group")]
         [string]$ResourceGroupName,
-        
         [Parameter(Mandatory = $true, HelpMessage = "Hashtable of tags to apply")]
-        [hashtable]$TagsToAdd
+        [hashtable]$TagsToAdd,
+        [bool]$MergeWithExistingTags = $false
     )
 
     # Retrieve all resources in the specified Resource Group
@@ -75,7 +75,18 @@ function Set-TagsToResourcesOfResourceGroup {
 
     # Apply tags to each resource BE CAREFULL, this will overwrite existing tags on the resource with the new tags provided
     ForEach ($Resource in $Resources) {
-        Set-AzResource -ResourceId $Resource.ResourceId -Tag $TagsToAdd -Force
+        # If $MergeWithExistingTags is true, merge existing resource tags with the new tags from the Resource Group (new tags override existing ones). Otherwise, overwrite all tags on the resource with the new tags from the Resource Group.
+        if ($MergeWithExistingTags) {
+
+            $existingTags = (Get-AzResource -ResourceId $Resource.ResourceId).Tags
+            if ($null -eq $existingTags) { $existingTags = @{} }
+            $mergedTags = @{}
+            foreach ($k in $existingTags.Keys) { $mergedTags[$k] = $existingTags[$k] }
+            foreach ($k in $tagsToAdd.Keys) { $mergedTags[$k] = $tagsToAdd[$k] }
+            Set-AzResource -ResourceId $Resource.ResourceId -Tag $mergedTags -Force
+        } else {
+            Set-AzResource -ResourceId $Resource.ResourceId -Tag $tagsToAdd -Force
+        }
         Write-Host "✓ Tags added to Resource: $($Resource.Name) in Resource Group: $ResourceGroupName" -ForegroundColor Green
     }
 }
@@ -91,11 +102,11 @@ function Set-TagsToResourcesOfResourceGroup {
 .PARAMETER ResourceGroupName
     The name of the Azure Resource Group containing the resources to tag.
 #> 
-
-function Set-RGTagsToResourcesOfResourceGroup {
+function Set-TagsToResourcesOfResourceGroup {
     param (
         [Parameter(Mandatory = $true, HelpMessage = "Name of the Resource Group")]
-        [string]$ResourceGroupName
+        [string]$ResourceGroupName,
+        [bool]$MergeWithExistingTags = $false
     )
 
     # Retrieve all resources in the specified Resource Group
@@ -104,7 +115,18 @@ function Set-RGTagsToResourcesOfResourceGroup {
 
     # Apply tags to each resource BE CAREFULL, this will overwrite existing tags on the resource with the new tags provided
     ForEach ($Resource in $Resources) {
-        Set-AzResource -ResourceId $Resource.ResourceId -Tag $TagsToAdd -Force
+        # If $MergeWithExistingTags is true, merge existing resource tags with the new tags from the Resource Group (new tags override existing ones). Otherwise, overwrite all tags on the resource with the new tags from the Resource Group.
+        if ($MergeWithExistingTags) {
+
+            $existingTags = (Get-AzResource -ResourceId $Resource.ResourceId).Tags
+            if ($null -eq $existingTags) { $existingTags = @{} }
+            $mergedTags = @{}
+            foreach ($k in $existingTags.Keys) { $mergedTags[$k] = $existingTags[$k] }
+            foreach ($k in $tagsToAdd.Keys) { $mergedTags[$k] = $tagsToAdd[$k] }
+            Set-AzResource -ResourceId $Resource.ResourceId -Tag $mergedTags -Force
+        } else {
+            Set-AzResource -ResourceId $Resource.ResourceId -Tag $tagsToAdd -Force
+        }
         Write-Host "✓ Tags added to Resource: $($Resource.Name) in Resource Group: $ResourceGroupName" -ForegroundColor Green
     }
 }
